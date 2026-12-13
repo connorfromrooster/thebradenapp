@@ -266,16 +266,16 @@ const ZONES = [
   { at: 0, name: 'THE CUL-DE-SAC', sub: 'the neighbors are watching', sky: ['#1b0b3f', '#ff4d6d', '#ffb35c'], streak: 0.35, sc: '#ffffff', city: 0.6, cityC: '#2a0f3a',
     enter: 'TIME TO GO TO WORK',
     foes: [['🕊️', 'a judgmental pigeon'], ['🏀', 'a rogue basketball'], ['🎈', "a child's birthday balloon"], ['🛒', 'a feral shopping cart'], ['🐝', 'an extremely angry bee']] },
-  { at: 700, name: 'SUNDAY MASS', sub: 'be respectful. please. please.', sky: ['#0b1640', '#3f6fd8', '#d9e4ff'], streak: 0.3, sc: '#ffffff', city: 0.65, cityC: '#121a3c', steeple: true,
+  { at: 500, name: 'SUNDAY MASS', sub: 'be respectful. please. please.', sky: ['#0b1640', '#3f6fd8', '#d9e4ff'], streak: 0.3, sc: '#ffffff', city: 0.65, cityC: '#121a3c', steeple: true,
     enter: 'NOT IN THE CHURCH NOT IN THE CHURCH',
     foes: [['👵', 'Grandma Doris'], ['🔔', 'the church bell'], ['🕯️', 'a holy candle'], ['📿', 'rosary beads'], ['🧓', 'Deacon Gary']] },
-  { at: 1600, name: 'FIRST DATE @ OLIVE GARDEN', sub: 'she can never know', sky: ['#2a0707', '#9c1f1f', '#f0a24a'], streak: 0.3, sc: '#ffe0b0', city: 0.55, cityC: '#2a0a0a',
+  { at: 1200, name: 'FIRST DATE @ OLIVE GARDEN', sub: 'she can never know', sky: ['#2a0707', '#9c1f1f', '#f0a24a'], streak: 0.3, sc: '#ffe0b0', city: 0.55, cityC: '#2a0a0a',
     enter: 'ACT NATURAL. ACT NATURAL.',
     foes: [['🍝', 'the never-ending pasta'], ['🍷', 'the house red'], ['💐', 'the flowers he forgot'], ['🥖', 'a breadstick of unusual size'], ['💍', 'a premature engagement ring']] },
-  { at: 2800, name: 'LOW EARTH ORBIT', sub: 'in space, no one can smell you', sky: ['#000006', '#090a2e', '#1d1150'], streak: 1, sc: '#ffffff', city: 0, cityC: '#000000',
+  { at: 2200, name: 'LOW EARTH ORBIT', sub: 'in space, no one can smell you', sky: ['#000006', '#090a2e', '#1d1150'], streak: 1, sc: '#ffffff', city: 0, cityC: '#000000',
     enter: 'HOUSTON, I HAVE A PROBLEM',
     foes: [['🛰️', "a billionaire's satellite"], ['☄️', 'a comet'], ['👽', 'an alien who smelled it'], ['🚀', 'a rocket'], ['🌑', 'the moon, somehow']] },
-  { at: 4200, name: 'HEAVEN (SOMEHOW)', sub: 'god smelled it.', sky: ['#ffeeb0', '#ffd56b', '#fff9ec'], streak: 0.45, sc: '#c99a2e', city: 0, cityC: '#ffffff',
+  { at: 3400, name: 'HEAVEN (SOMEHOW)', sub: 'god smelled it.', sky: ['#ffeeb0', '#ffd56b', '#fff9ec'], streak: 0.45, sc: '#c99a2e', city: 0, cityC: '#ffffff',
     enter: 'OH NO. HE SMELLED IT.',
     foes: [['👼', 'a baby angel'], ['😇', 'Saint Steve'], ['🎺', 'the judgment trumpet'], ['⚡', 'divine retribution'], ['🕊️', 'the holy pigeon']] },
 ];
@@ -404,7 +404,7 @@ function freshState(state) {
     combo: 0, comboT: 0, mult: 1, kills: 0, farts: 0, gasUsed: 0,
     zone: 0, prevZone: 0, zoneBlend: 1,
     shake: 0, timeScale: 1, targetTS: 1,
-    spawnT: 1.4, pickT: 1.2, formT: rand(7, 10), quoteT: rand(3, 5), bubble: null, deathT: 0, killer: '', overShown: false,
+    spawnT: 2, pickT: 1.2, formT: 8, quoteT: rand(3, 5), bubble: null, deathT: 0, killer: '', overShown: false,
     beatT: 0, beatN: 0, heartT: 0, scootT: 0, cloudAcc: 0, trail: [], paused: false,
   };
 }
@@ -454,16 +454,17 @@ function zoneFoe() { return pick(ZONES[G.zone].foes); }
 function spawnObstacle() {
   const [e, n] = zoneFoe();
   const r = rand(22, 31) * U;
-  const diff = G.speedMult - 1;
+  const diff = Math.max(0, G.speedMult - 1);
   const roll = Math.random();
-  const kind = roll < 0.25 + diff * 0.15 ? 'bob' : roll < 0.38 + diff * 0.2 ? 'home' : 'plain';
+  const zk = G.zone;
+  const kind = roll < 0.12 + zk * 0.06 + diff * 0.1 ? 'bob' : roll < (zk ? 0.2 + zk * 0.04 + diff * 0.1 : 0) ? 'home' : 'plain';
   const y = rand(70 * U, H - 70 * U);
-  obs.push({ e, n, x: W + r * 2, y, by: y, r, kind, ph: Math.random() * 6, amp: rand(40, 110) * U, f: rand(1.5, 3),
-    vx: Math.random() < 0.2 + diff * 0.15 ? -rand(60, 200) * U : 0, dead: false, rot: 0, vr: 0, vyd: 0, minD: 1e9, passed: false, spin: rand(-1, 1) });
+  obs.push({ e, n, x: W + r * 2, y, by: y, r, kind, ph: Math.random() * 6, amp: rand(30, 60 + G.zone * 12) * U, f: rand(1.5, 3),
+    vx: G.zone && Math.random() < 0.1 + diff * 0.15 ? -rand(60, 180) * U : 0, dead: false, rot: 0, vr: 0, vyd: 0, minD: 1e9, passed: false, spin: rand(-1, 1) });
 }
 function spawnFormation() {
   const [e, n] = zoneFoe();
-  const r = 26 * U, gap = 3, step = r * 2.15;
+  const r = 24 * U, gap = G.speedMult < 1.3 ? 5 : 4, step = r * 2.15;
   const top = 50 * U, slots = Math.floor((H - 2 * top) / step);
   if (slots < 5) return spawnObstacle();
   const g0 = 1 + ((Math.random() * (slots - gap - 1)) | 0);
@@ -638,7 +639,7 @@ function update(dt, rdt) {
   const playing = G.state === 'play';
   const alive = G.alive;
 
-  if (playing) G.speedMult = Math.min(2.7, 1 + G.dist / 2400);
+  if (playing) G.speedMult = Math.min(2.2, 0.6 + G.dist / 2600);
   const boost = G.taco > 0 ? 1.55 : 1;
   const stateK = G.state === 'menu' ? 0.55 : G.state === 'play' ? 1 : 0.35;
   G.speed = W * 0.42 * G.speedMult * boost * stateK;
@@ -678,19 +679,19 @@ function update(dt, rdt) {
     }
     G.emptyNag -= dt;
     // digestion & pressure
-    if (!G.thrusting) G.gas = Math.min(100, G.gas + 4.5 * dt);
+    if (!G.thrusting) G.gas = Math.min(100, G.gas + 6 * dt);
     if (G.gas >= 99.9 && !G.thrusting && G.taco <= 0) {
       G.pressure += dt;
       G.heartT -= dt;
       if (G.heartT <= 0) { sfx.kick(0.5); G.heartT = Math.max(0.18, 0.5 - G.pressure * 0.12); G.shake = Math.max(G.shake, G.pressure * 3); }
       if (G.pressure > 0.6 && !G._warned) { G._warned = true; say(pick(['IT\'S COMING', 'I GOTTA LET IT GO', 'CLENCHING SO HARD RN', 'HOLD ME']), 1.6); }
     } else { G.pressure = Math.max(0, G.pressure - dt * 2); G._warned = false; }
-    if (G.pressure >= 2.8) megaBlast(true);
+    if (G.pressure >= 4) megaBlast(true);
 
-    const grav = 1900 * U, thrust = 4300 * U * (G.spicy > 0 ? 1.18 : 1) * (G.taco > 0 ? 1.1 : 1);
+    const grav = 1500 * U, thrust = 3500 * U * (G.spicy > 0 ? 1.18 : 1) * (G.taco > 0 ? 1.1 : 1);
     G.vy += grav * dt;
     if (G.thrusting) G.vy -= thrust * dt;
-    G.vy = clamp(G.vy, -1300 * U, 1000 * U);
+    G.vy = clamp(G.vy, -950 * U, 800 * U);
     G.y += G.vy * dt;
     const top = 36 * U, bot = H - 46 * U - 44;
     if (G.y < top) { G.y = top; G.vy = Math.max(0, G.vy); }
@@ -727,8 +728,9 @@ function update(dt, rdt) {
   // ----- spawning -----
   if (playing && alive) {
     G.spawnT -= dt; G.pickT -= dt; G.formT -= dt; G.quoteT -= dt;
-    if (G.spawnT <= 0) { spawnObstacle(); G.spawnT = rand(0.75, 1.3) / Math.pow(G.speedMult, 0.75); if (Math.random() < (G.speedMult - 1) * 0.3) spawnObstacle(); }
-    if (G.formT <= 0 && G.dist > 120) { spawnFormation(); G.formT = rand(7, 11); G.spawnT = Math.max(G.spawnT, 0.9); }
+    if (G.spawnT <= 0) { spawnObstacle(); G.spawnT = rand(1.0, 1.6) / Math.pow(G.speedMult, 0.8); if (Math.random() < (G.speedMult - 1.2) * 0.3) spawnObstacle(); }
+    if (G.dist < ZONES[1].at) G.formT = Math.max(G.formT, 8);
+    if (G.formT <= 0) { spawnFormation(); G.formT = rand(13, 19) / Math.pow(G.speedMult, 0.4); G.spawnT = Math.max(G.spawnT, 1.6); }
     if (G.pickT <= 0) { spawnPickup(); G.pickT = rand(1.1, 2.1); }
     if (G.quoteT <= 0) { if (!G.bubble) say(pick(QUOTES)); G.quoteT = rand(7, 12); }
   }
@@ -747,7 +749,7 @@ function update(dt, rdt) {
       if (playing && alive) {
         const d = Math.hypot(o.x - G.x, o.y - G.y);
         o.minD = Math.min(o.minD, d);
-        if (d < o.r * 0.72 + br) {
+        if (d < o.r * 0.6 + br * 0.85) {
           if (G.taco > 0) gasObstacle(o, true);
           else { die(o); }
         } else if (!o.passed && o.x < G.x - o.r) {
@@ -805,7 +807,7 @@ function handleThrust(on, dt, real) {
   }
   if (!G.thrusting) return;
   if (real) {
-    if (G.taco <= 0) { G.gas = Math.max(0, G.gas - 24 * dt); }
+    if (G.taco <= 0) { G.gas = Math.max(0, G.gas - 16 * dt); }
     G.gasUsed += 24 * dt;
   }
   // wobble the fart tone so it sounds alive (and gets squeaky when running low)
@@ -835,7 +837,7 @@ function hash(i) { const s = Math.sin(i * 127.1 + 311.7) * 43758.5453; return s 
 function drawBraden(x, y, rot, alpha = 1, ghost = false) {
   const strain = G.thrusting && G.alive;
   const dead = !G.alive;
-  const puff = clamp(G.pressure / 2.8, 0, 1);
+  const puff = clamp(G.pressure / 4, 0, 1);
   ctx.save();
   ctx.translate(x, y); ctx.rotate(rot); ctx.scale(U, U);
   ctx.globalAlpha = alpha;
@@ -1130,7 +1132,7 @@ function hud() {
     el.gaswrap.classList.toggle('empty', G.gas <= 0.5 && G.taco <= 0);
     const p = (G.spicy > 0 ? `<span class="chip">🌶️ ${G.spicy.toFixed(1)}</span>` : '') + (G.taco > 0 ? `<span class="chip">🌮 ${G.taco.toFixed(1)}</span>` : '');
     if (hudCache.pow !== p) { hudCache.pow = p; el.pow.innerHTML = p; }
-    el.redvig.style.opacity = clamp(G.pressure / 2.8, 0, 1) * (0.6 + Math.sin(G.t * 20) * 0.4);
+    el.redvig.style.opacity = clamp(G.pressure / 4, 0, 1) * (0.6 + Math.sin(G.t * 20) * 0.4);
   } else el.redvig.style.opacity = 0;
 }
 
