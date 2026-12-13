@@ -6,6 +6,7 @@
 <meta name="theme-color" content="#12002a">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <title>The Braden App</title>
+<meta name="claude:search" content="A silly side-scrolling arcade game where a cartoon guy in a backwards cap flies by farting. Hold to thrust upward, gas obstacles below you, eat burritos for fuel and survive five escalating zones from the suburbs to heaven. Neon sunset art, motion-blur trails, screen shake and synthesized fart sound effects; a jetpack-style endless runner.">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>💨</text></svg>">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -588,10 +589,9 @@ $('#againBtn').addEventListener('click', start);
 $('#shareBtn').addEventListener('click', async () => {
   const s = G.lastScore || 0;
   const txt = `💨 I scored ${s.toLocaleString()} in THE BRADEN APP and earned the rank "${rankFor(s)}". Braden was killed by ${G.killer}. Beat that. 💨`;
-  try {
-    if (navigator.share) await navigator.share({ text: txt, url: location.href });
-    else { await navigator.clipboard.writeText(txt + ' ' + location.href); toast('Copied. Go humiliate your friends.'); }
-  } catch (e) { toast('Copy failed. Braden is embarrassed.'); }
+  try { if (!navigator.share) throw 0; await navigator.share({ text: txt, url: location.href }); return; } catch (e) { if (e && e.name === 'AbortError') return; }
+  try { await navigator.clipboard.writeText(txt + ' ' + location.href); toast('Copied. Go humiliate your friends.'); }
+  catch (e) { toast('Copy failed. Braden is embarrassed.'); }
 });
 function toast(t) { const el = $('#toast'); el.textContent = t; el.classList.add('on'); clearTimeout(toast._t); toast._t = setTimeout(() => el.classList.remove('on'), 2200); }
 const muteBtn = $('#mute');
